@@ -30,19 +30,12 @@ jobs:
           mkdir project
           unzip -q ChessLab-Android-source-v2.zip -d project
 
-      - name: Fix Java compatibility
+      - name: Fix Java and Kotlin versions
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          for file in Path("project").rglob("*.gradle.kts"):
-              text = file.read_text()
-              text = text.replace("VERSION_1_8", "VERSION_17")
-              text = text.replace('"1.8"', '"17"')
-              text = text.replace("'1.8'", "'17'")
-              file.write_text(text)
-              print("Updated:", file)
-          PY
+          find project -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -exec sed -i \
+            -e 's/VERSION_1_8/VERSION_17/g' \
+            -e 's/"1\.8"/"17"/g' \
+            -e "s/'1\.8'/'17'/g" {} +
 
       - name: Build APK
         run: |
