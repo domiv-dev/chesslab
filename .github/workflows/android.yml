@@ -1,3 +1,4 @@
+
 name: Build ChessLab APK
 
 on:
@@ -28,6 +29,11 @@ jobs:
         run: |
           mkdir project
           unzip -q ChessLab-Android-source-v2.zip -d project
+
+      - name: Fix Java version
+        run: |
+          FILE=$(find project -path '*/app/build.gradle.kts' | head -1)
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
 
       - name: Build APK
         run: |
