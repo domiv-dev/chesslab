@@ -32,15 +32,28 @@ jobs:
 
       - name: Fix Java and Kotlin versions
         run: |
-          find project -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -exec sed -i \
-            -e 's/VERSION_1_8/VERSION_17/g' \
-            -e 's/"1\.8"/"17"/g' \
-            -e "s/'1\.8'/'17'/g" {} +
+          APP_GRADLE=$(find project -path '*/app/build.gradle.kts' -print -quit)
+          if [ -z "$APP_GRADLE" ]; then
+            echo "app/build.gradle.kts not found"
+            exit 1
+          fi
+          cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          kotlinOptions {
+              jvmTarget = "17"
+          }
+          EOF
 
       - name: Build APK
         run: |
-          cd project
-          DIR=$(find . -name settings.gradle.kts -printf '%h\n' | head -1)
+          DIR=$(find project -name settings.gradle.kts -printf '%h\n' | head -1)
           cd "$DIR"
           gradle assembleDebug
 
